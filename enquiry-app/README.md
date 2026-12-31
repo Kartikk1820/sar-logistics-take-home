@@ -2,7 +2,7 @@
 
 A small CRM app for salespeople to log and chase new enquiries. It is **a separate application** from the sales dashboard: its own code, its own database, its own login and its own URL. It lives in this repository (`enquiry-app/`) so the work is reviewed together, but nothing is shared at run time.
 
-- **Live app:** _add your deployed URL here_
+- **Live app:** https://kartik1820.pythonanywhere.com
 - **Stack:** Angular 22 · Django 6 + Django REST Framework · PostgreSQL in production, SQLite locally
 - **Login:** each salesperson signs in and sees **only their own enquiries**. A "sales head" account sees everyone's.
 

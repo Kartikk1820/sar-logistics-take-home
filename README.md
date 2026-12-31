@@ -2,8 +2,8 @@
 
 A first version of the weekly sales and operations dashboard that SAR leadership can rely on, built on the branch shipments sheet after cleaning it, plus a small enquiry tracker (a slice of the CRM) that is a **separate app with its own login**.
 
-- **Dashboard + data quality (Parts A and B):** _add your deployed URL here_
-- **Enquiry tracker (Part C), a separate app with login:** _add your deployed URL here_ · documented in [`enquiry-app/README.md`](enquiry-app/README.md)
+- **Dashboard + data quality (Parts A and B):** https://kartik18201.pythonanywhere.com
+- **Enquiry tracker (Part C), a separate app with login:** https://kartik1820.pythonanywhere.com · documented in [`enquiry-app/README.md`](enquiry-app/README.md)
 - **Stack:** Angular 22 (frontend) · Django 6 + Django REST Framework (API) · PostgreSQL in production, SQLite locally
 - **Dashboard app pages:** Dashboard (Part A) · Data quality report (Part B) · Definitions
 - **Enquiry app pages:** Sign in · Enquiries (Part C)
