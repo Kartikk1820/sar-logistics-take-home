@@ -1,0 +1,160 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Data quality report</h1>
+      <p class="muted">What was wrong in the branch spreadsheet, what was done about it, how much it moves the numbers, and what branches should fix.</p>
+    </div>
+    <a class="btn" [href]="csv()" download>Download all branch issues (CSV)</a>
+  </div>
+
+  @if (res.value(); as d) {
+    @let s = d.summary;
+
+    <!-- Four questions for every row -->
+    <section class="section" aria-labelledby="h-tiers">
+      <div class="section-head">
+        <h2 id="h-tiers">Every row, four questions</h2>
+        <span class="small muted">{{ s.unique_jobs | int }} jobs ({{ s.rows_read | int }} sheet rows, {{ s.rows_read - s.unique_jobs }} of them exact duplicates). Each job gets one answer: the hardest one of any issue on it.</span>
+      </div>
+      <div class="tiers">
+        @for (t of d.tiers; track t.key) {
+          <article class="card tier" [class]="'tier t-' + t.key">
+            <p class="tier-q">{{ t.question }}</p>
+            <p class="tier-n num">{{ t.jobs | int }} <span>jobs</span></p>
+            <p class="small muted">{{ t.revenue_share }}% of revenue · {{ t.revenue | inr }}</p>
+            <p class="small">{{ t.answer }}</p>
+            <p class="small muted"><strong>Who acts:</strong> {{ t.owner }}</p>
+            @if (tierRules(t).length) {
+              <ul class="small tier-rules">
+                @for (r of tierRules(t); track r.id) { <li>{{ r.title }} <span class="num">({{ r.count | int }})</span></li> }
+              </ul>
+            }
+          </article>
+        }
+      </div>
+      <p class="small muted note">Numbers on the dashboard already include the "fixed" and "needs your input" corrections. The share of revenue sitting on "needs your input" rows is the amount that moves if a branch says our assumption was wrong.</p>
+    </section>
+
+    <!-- 3. Before / after -->
+    <div class="grid grid-2">
+      <section class="card" aria-labelledby="h-ba">
+        <div class="card-head"><h2 id="h-ba">Headline numbers before and after cleaning</h2></div>
+        <app-data-table [rows]="beforeAfter()" [columns]="beforeAfterCols" label="Headline numbers before and after cleaning">
+          <ng-template cell="metric" let-r><strong>{{ r.metric }}</strong></ng-template>
+          <ng-template cell="before" let-r>
+            @switch (r.kind) { @case ('inr') { {{ r.before | inr }} } @case ('pct') { {{ r.before | pct: 2 }} } @default { {{ r.before | int }} rows } }
+          </ng-template>
+          <ng-template cell="after" let-r>
+            <strong>@switch (r.kind) { @case ('inr') { {{ r.after | inr }} } @case ('pct') { {{ r.after | pct: 2 }} } @default { {{ r.after | int }} } }</strong>
+            @if (r.kind === 'jobs') { live jobs }
+          </ng-template>
+          <ng-template cell="change" let-r>
+            @switch (r.kind) {
+              @case ('inr') { <span class="delta" [class.up]="r.change > 0" [class.down]="r.change < 0">{{ r.change > 0 ? '+' : '' }}{{ r.change | inr }}</span> }
+              @case ('pct') { {{ r.change > 0 ? '+' : '' }}{{ r.change.toFixed(2) }} pts }
+              @default { <span class="small muted">{{ r.note }}</span> }
+            }
+          </ng-template>
+        </app-data-table>
+        <p class="small muted note">The raw sheet <em>understates</em> gross profit: USD/AED amounts were being added as if they were rupees, and five cost entries had an extra zero.</p>
+      </section>
+      <section class="card" aria-labelledby="h-wf">
+        <div class="card-head"><h2 id="h-wf">Where the revenue difference comes from</h2><span class="small muted">Each cleaning step, in order</span></div>
+        @if (waterfall(); as cfg) { <app-chart [config]="cfg" [height]="250" label="Revenue waterfall from raw sheet to cleaned figure" /> }
+        <ol class="steps small">
+          @for (w of s.waterfall; track w.step; let i = $index) {
+            @if (i > 0) { <li><strong>{{ w.label }}</strong>: {{ w.note }}</li> }
+          }
+        </ol>
+      </section>
+    </div>
+
+    <div class="callout warn section">
+      <strong>Why the date fix matters.</strong>
+      Read the "obvious" way (trusting Excel's date cells), the data spans <strong>{{ s.date_impact.naive_distinct_months }} months</strong> instead of 3,
+      {{ s.date_impact.naive_rows_outside_window }} jobs land outside the Sep–Nov booking window, and average days-to-payment comes out at
+      <strong>{{ s.date_impact.naive_avg_days_to_pay }} days</strong> (with {{ s.date_impact.naive_negative_durations }} payments apparently made before the invoice).
+      After the fix it is <strong>{{ s.date_impact.clean_avg_days_to_pay }} days</strong> with none negative.
+    </div>
+
+    <!-- 1 & 2. Every issue, examples, handling -->
+    <div class="section">
+      <div class="section-head"><h2>Every issue found</h2><span class="small muted">Fixed = corrected value used · Excluded = left out of KPIs · Flagged = kept, needs someone to check</span></div>
+      <div class="stack">
+        @for (r of d.rules; track r.id) {
+          <section class="card rule" [attr.aria-labelledby]="'r-' + r.id">
+            <div class="rule-head">
+              <span class="pill" [class.good]="r.action === 'fixed'" [class.warn]="r.action === 'flagged'" [class.neutral]="r.action === 'excluded'">{{ r.action }}</span>
+              <span class="pill tier-chip" [class]="'pill tier-chip t-' + r.tier">{{ r.tier_label }}</span>
+              <h3 [id]="'r-' + r.id">{{ r.title }}</h3>
+              <span class="spacer"></span>
+              <span class="num"><strong>{{ r.count | int }}</strong> {{ r.count === 1 ? 'case' : 'cases' }} · {{ r.jobs | int }} jobs</span>
+            </div>
+            <div class="rule-body">
+              <div>
+                <p><strong>What:</strong> {{ r.description }}</p>
+                <p><strong>How handled and why:</strong> {{ r.why }}</p>
+                @if (r.send_back) { <p class="small"><strong>Fix at source:</strong> {{ r.fix_at_source }}</p> }
+                @if (r.branch_scope && byBranch(r)) { <p class="small muted">By branch: {{ byBranch(r) }}</p> }
+              </div>
+              <div class="examples">
+                <app-data-table [rows]="r.examples" [columns]="exampleCols" [label]="'Example rows: ' + r.title">
+                  <ng-template cell="job_no" let-e>{{ e.job_no }}<div class="small muted">{{ e.branch }}</div></ng-template>
+                  <ng-template cell="raw" let-e><code>{{ e.raw_value }}</code></ng-template>
+                  <ng-template cell="used" let-e><code>{{ e.clean_value }}</code>@if (e.note) {<div class="small muted">{{ e.note }}</div>}</ng-template>
+                </app-data-table>
+              </div>
+            </div>
+          </section>
+        }
+      </div>
+    </div>
+
+    <!-- 4. Send back to branches -->
+    <div class="section grid grid-2">
+      <section class="card tight" aria-labelledby="h-score">
+        <div class="card-head pad"><h2 id="h-score">Branch data-hygiene scorecard</h2><span class="small muted">Branch-caused issues per 100 jobs</span></div>
+        <app-data-table [rows]="d.scorecard" [columns]="scoreCols" label="Branch data-hygiene scorecard" sortActive="per100" sortDir="desc">
+          <ng-template cell="branch" let-b><strong>{{ b.branch }}</strong> <span class="small muted">{{ b.zone }}</span></ng-template>
+          <ng-template cell="per100" let-b><span class="pill" [class.bad]="b.per_100_jobs >= 15" [class.warn]="b.per_100_jobs >= 7 && b.per_100_jobs < 15" [class.good]="b.per_100_jobs < 7">{{ b.per_100_jobs }}</span></ng-template>
+          <ng-template cell="send" let-b><a [href]="csv(b.branch)" download class="small">{{ b.branch }} CSV</a></ng-template>
+        </app-data-table>
+      </section>
+      <section class="card" aria-labelledby="h-send">
+        <div class="card-head"><h2 id="h-send">What to send back to the branches</h2></div>
+        <ul class="sendback">
+          @for (r of sendBack(); track r.id) {
+            <li><strong>{{ r.title }}</strong> ({{ r.count }}) <div class="small">{{ r.fix_at_source }}</div></li>
+          }
+        </ul>
+        <p class="small muted"><strong>Not sent back:</strong> currency conversion (a central finance rule, not a branch error) and loss-making jobs (a commercial issue for sales leadership, listed under Needs attention on the dashboard).</p>
+      </section>
+    </div>
+
+    <!-- Method -->
+    <div class="section grid grid-2">
+      <section class="card" aria-labelledby="h-fx">
+        <div class="card-head"><h2 id="h-fx">Exchange rates used</h2></div>
+        <app-data-table [rows]="fxRows()" [columns]="fxCols" label="Exchange rates used">
+          <ng-template cell="month" let-r>{{ r.month | month }}</ng-template>
+        </app-data-table>
+        <p class="small muted note">Source: {{ s.fx.source }} (<a [href]="s.fx.source_url" target="_blank" rel="noopener">link</a>), retrieved {{ s.fx.retrieved | day }}. AED derived via the fixed peg of {{ s.fx.aed_per_usd_peg }} AED per USD.
+          A ₹1 change in USD/INR moves total revenue by only about ₹3.5 L; converting at all is what matters. In production we would use the rate printed on each invoice.</p>
+      </section>
+      <section class="card" aria-labelledby="h-notes">
+        <div class="card-head"><h2 id="h-notes">Other judgement calls</h2></div>
+        <ul class="notes small">
+          <li><strong>As-of date = {{ s.as_of | day }}</strong>, the latest invoice/payment date in the file. Ageing against today's date would count payments made after the extract as unpaid.</li>
+          <li><strong>Month = booking month.</strong> Every job has a booking date, while booked, cancelled and some in-transit jobs have no invoice date yet. Switching to invoice month is a one-line config change.</li>
+          <li><strong>Days to pay uses paid invoices only.</strong> It flatters collections, so the dashboard always shows open and overdue amounts next to it.</li>
+          <li><strong>Salesperson ownership.</strong> The brief calls salesperson the "owner of the customer", but every customer is booked by several salespeople across branches. We treat it as the job owner. The CRM needs an explicit account owner.</li>
+          <li><strong>Checked and clean:</strong> job number format, branch names, mode/direction values, port codes match mode (IATA for air, UN/LOCODE for sea), direction matches the Indian leg, customer names, no negative amounts.</li>
+        </ul>
+      </section>
+    </div>
+  } @else if (res.error()) {
+    <div class="card state" role="alert">Could not load the report.</div>
+  } @else {
+    <div class="skeleton" style="min-height: 300px"></div>
+  }
+</div>
