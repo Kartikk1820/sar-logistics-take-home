@@ -1,0 +1,12 @@
+{
+  "_doc": "INR per 1 unit of foreign currency, monthly average, applied by booking month. Official FBIL/RBI archives are form-driven and could not be retrieved automatically; these are market mid-rate monthly averages and agree with published FBIL spot values (e.g. 93.77 on 12-Nov, 93.35 on 19-Nov). In production, use the rate actually applied on each invoice (from the ERP).",
+  "source": "x-rates.com monthly average USD/INR",
+  "source_url": "https://www.x-rates.com/average/?from=USD&to=INR&amount=1&year=2026",
+  "retrieved": "2026-12-30",
+  "aed_per_usd_peg": "3.6725",
+  "usd_inr": {
+    "2026-09": "95.4525",
+    "2026-10": "95.5515",
+    "2026-11": "93.6701"
+  }
+}

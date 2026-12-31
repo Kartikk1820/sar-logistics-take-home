@@ -1,0 +1,9 @@
+{
+  "_doc": "Branch master: the single source of truth for which zone a branch belongs to. Zone is derived from here, never taken from the branch sheet.",
+  "branches": {
+    "Mumbai": "West", "Pune": "West", "Ahmedabad": "West",
+    "Delhi": "North", "Jaipur": "North", "Ludhiana": "North",
+    "Chennai": "South", "Bengaluru": "South", "Kochi": "South",
+    "Kolkata": "East", "Bhubaneswar": "East", "Guwahati": "East"
+  }
+}

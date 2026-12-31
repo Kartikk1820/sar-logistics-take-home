@@ -1,0 +1,21 @@
+{
+  "_doc": "Sales roster (2 per branch) plus known spelling variants seen in branch sheets. Matching is case- and whitespace-insensitive, so only genuinely different spellings need an alias.",
+  "roster": [
+    {"name": "Rahul Sharma", "branch": "Mumbai"}, {"name": "Priya Nair", "branch": "Mumbai"},
+    {"name": "Amit Patel", "branch": "Pune"}, {"name": "Sneha Iyer", "branch": "Pune"},
+    {"name": "Vikas Gupta", "branch": "Ahmedabad"}, {"name": "Neha Menon", "branch": "Ahmedabad"},
+    {"name": "Arjun Singh", "branch": "Delhi"}, {"name": "Kavya Reddy", "branch": "Delhi"},
+    {"name": "Anjali Bose", "branch": "Jaipur"}, {"name": "Sanjay Kulkarni", "branch": "Jaipur"},
+    {"name": "Pooja Das", "branch": "Ludhiana"}, {"name": "Rohan Joshi", "branch": "Ludhiana"},
+    {"name": "Karan Mehta", "branch": "Chennai"}, {"name": "Meera Pillai", "branch": "Chennai"},
+    {"name": "Deepak Verma", "branch": "Bengaluru"}, {"name": "Ritu Rao", "branch": "Bengaluru"},
+    {"name": "Divya Sen", "branch": "Kochi"}, {"name": "Manish Chopra", "branch": "Kochi"},
+    {"name": "Isha Banerjee", "branch": "Kolkata"}, {"name": "Suresh Desai", "branch": "Kolkata"},
+    {"name": "Nikhil Malhotra", "branch": "Bhubaneswar"}, {"name": "Tanvi Shetty", "branch": "Bhubaneswar"},
+    {"name": "Gaurav Agarwal", "branch": "Guwahati"}, {"name": "Shruti Ghosh", "branch": "Guwahati"}
+  ],
+  "aliases": {
+    "rahul s": "Rahul Sharma",
+    "priya n": "Priya Nair"
+  }
+}
