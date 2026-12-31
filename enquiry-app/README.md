@@ -30,7 +30,7 @@ pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_demo          # demo accounts + 12 demo enquiries (dates relative to today)
 python manage.py runserver 8001
-python manage.py test               # 16 tests
+python manage.py test               # 17 tests
 
 # App  -> http://localhost:4201
 cd enquiry-app/frontend

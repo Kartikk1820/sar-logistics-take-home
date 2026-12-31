@@ -2,7 +2,7 @@
 
 I built this with **Claude Code** (Claude Opus 5.5, and Sonnet 5.5 for part of the last day) writing most of the code. My job was to direct it, check the numbers, and decide. Everything below happened during this build; nothing is invented. The key protection was making the AI's work *checkable*:
 - a second, independent implementation of the cleaning rules in pandas, which must agree with the app to the rupee;
-- 44 automated tests (27 dashboard, 17 enquiry app);
+- 46 automated tests (29 dashboard, 17 enquiry app), run with the pandas cross-check in CI on every push;
 - looking at every screen in a real browser.
 
 ## Most important prompts

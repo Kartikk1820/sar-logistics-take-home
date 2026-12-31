@@ -1,5 +1,7 @@
 # SAR Group: Sales & Operations dashboard + enquiry tracker (two apps)
 
+[![CI](https://github.com/Kartikk1820/sar-logistics-take-home/actions/workflows/ci.yml/badge.svg)](https://github.com/Kartikk1820/sar-logistics-take-home/actions/workflows/ci.yml)
+
 A first version of the weekly sales and operations dashboard that SAR leadership can rely on, built on the branch shipments sheet after cleaning it, plus a small enquiry tracker (a slice of the CRM) that is a **separate app with its own login**.
 
 - **Dashboard + data quality (Parts A and B):** https://kartik18201.pythonanywhere.com
@@ -64,7 +66,7 @@ pip install -r requirements.txt
 python manage.py migrate
 python manage.py load_shipments      # cleans data/raw/shipments.xlsx and loads jobs + issue log
 python manage.py runserver           # API on http://127.0.0.1:8000/api/
-python manage.py test                # 27 tests
+python manage.py test                # 29 tests
 
 # Frontend (Node 22+)
 cd frontend
@@ -74,7 +76,7 @@ npm start                            # http://localhost:4200, proxies /api to :8
 # The enquiry tracker is a separate app: see enquiry-app/README.md (API on :8001, app on :4201)
 
 # Independent cross-check of the numbers (needs pandas)
-pip install pandas openpyxl
+pip install -r analysis/requirements.txt
 python analysis/reference_check.py   # writes analysis/reference_totals.json
 ```
 
@@ -110,7 +112,7 @@ On every start the container:
 | Decision | Why | Trade-off / how to change |
 |---|---|---|
 | **Clean once, in a tested Python pipeline** (`backend/shipments/pipeline/`); store cleaned jobs plus an issue log | The dashboard only ever reads clean data, and every correction is traceable to a rule | Re-run `load_shipments` when the sheet changes. Next step: a weekly upload screen using the same rules. |
-| **A second, independent implementation in pandas** (`analysis/reference_check.py`); tests require the app's totals to match it within ₹1 | "Correct numbers" is the whole brief. Two implementations agreeing is much stronger evidence than one. | They currently agree to within 1 paisa. |
+| **A second, independent implementation in pandas** (`analysis/reference_check.py`); tests require the app's totals to match it within ₹1 | "Correct numbers" is the whole brief. Two implementations agreeing is much stronger evidence than one. | They currently agree to within 1 paisa. CI re-runs the pandas version from the raw sheet on every push and fails if its totals drift. |
 | **Month = booking month** | Every job has a booking date; many have no invoice yet | Finance may prefer invoice month: a one-line change (`MONTH_BASIS` in `shipments/config.py` plus the filter field). |
 | **Revenue includes non-cancelled jobs not yet invoiced** | It's booked business, and leaving it out would hide November | The KPI card says how much is uninvoiced (₹3.27 Cr). |
 | **Cancelled jobs excluded** from revenue, GP and jobs | A cancelled job isn't revenue; 10 still carried amounts | Shown as a count and share on the Jobs card. |
@@ -228,7 +230,7 @@ I built the enquiry tracker as **its own small application** (`enquiry-app/`) in
 4. **Receivables view:** ageing by customer, DSO trend, and credit-limit flags. This is where the cash risk is.
 5. **CRM ↔ jobs link:** connect won enquiries to the jobs they became, then report win rate by lane and mode, quote-to-win time, and analytics on why enquiries are lost. Also email or WhatsApp reminders for due follow-ups.
 6. **Real FX:** store the rate used on each invoice, or pull official reference rates automatically.
-7. **CI:** GitHub Actions running the Django tests and the pandas cross-check on every push, plus Playwright end-to-end tests.
+7. **End-to-end tests:** Playwright runs of the key journeys (filter the dashboard, export a send-back CSV, sign in and move an enquiry to Won) added to the CI that already runs both test suites, both builds and the pandas cross-check.
 
 ---
 
