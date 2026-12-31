@@ -50,7 +50,7 @@
                   <span class="delta" [class.up]="gap > 0.05" [class.down]="gap < -0.05">({{ gap > 0 ? '+' : '' }}{{ gap.toFixed(1) }} pts)</span>
                 }
               </div>
-              <div class="small muted">Overdue &gt;60d: {{ z.overdue_amount | inr }}</div>
+              <div class="small muted" title="Invoices still unpaid more than 60 days after the invoice date, measured to the data as-of date">Overdue &gt;60d: {{ z.overdue_amount | inr }}</div>
             </button>
           }
         </div>

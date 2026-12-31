@@ -12,6 +12,8 @@ export interface Col<T> {
   cls?: string;
   sort?: (row: T) => string | number | null | undefined;
   value?: (row: T) => string | number | null | undefined;
+  /** Shown on hover over the header, for columns whose definition is not obvious. */
+  tip?: string;
 }
 
 /** `<ng-template cell="key" let-row>…</ng-template>` customises how one column renders. */
@@ -41,6 +43,7 @@ export class CellDef {
         @for (c of columns(); track c.key) {
           <ng-container [matColumnDef]="c.key">
             <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="!c.sort" [class.right]="c.align === 'right'"
+                [class.has-tip]="!!c.tip" [attr.title]="c.tip ?? null"
                 [arrowPosition]="c.align === 'right' ? 'before' : 'after'">{{ c.label }}</th>
             <td mat-cell *matCellDef="let r" [class.right]="c.align === 'right'" [class]="c.cls ?? ''">
               @if (tpl(c.key); as t) { <ng-container [ngTemplateOutlet]="t" [ngTemplateOutletContext]="{ $implicit: r }" /> }

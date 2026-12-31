@@ -92,10 +92,10 @@ export class DashboardPage {
       { key: 'salesperson', label: 'Salesperson', sort: (p) => p.salesperson },
       { key: 'primary', label: gp ? 'Gross profit' : 'Revenue', cls: 'bar-cell num', sort: (p) => p[this.peopleSort()] },
       { key: 'secondary', label: gp ? 'Revenue' : 'Gross profit', align: 'right', cls: 'num', sort: (p) => (gp ? p.revenue : p.gp) },
-      { key: 'gp_pct', label: 'GP %', align: 'right', cls: 'num', sort: (p) => p.gp_pct ?? -1 },
+      { key: 'gp_pct', label: 'GP %', align: 'right', cls: 'num', sort: (p) => p.gp_pct ?? -1, tip: 'Weighted: total GP ÷ total revenue' },
       { key: 'jobs', label: 'Jobs', align: 'right', cls: 'num', sort: (p) => p.jobs },
-      { key: 'avg_job_value', label: 'Avg job', align: 'right', cls: 'num', sort: (p) => p.avg_job_value ?? -1 },
-      { key: 'overdue_amount', label: 'Overdue >60d', align: 'right', cls: 'num', sort: (p) => p.overdue_amount },
+      { key: 'avg_job_value', label: 'Avg job', align: 'right', cls: 'num', sort: (p) => p.avg_job_value ?? -1, tip: 'Revenue ÷ jobs' },
+      { key: 'overdue_amount', label: 'Overdue >60d', align: 'right', cls: 'num', sort: (p) => p.overdue_amount, tip: 'Invoices still unpaid more than 60 days after the invoice date, measured to the data as-of date' },
       { key: 'other_rank', label: `Rank by ${gp ? 'revenue' : 'GP'}`, align: 'right', cls: 'num muted', sort: (p) => (gp ? p.rank_revenue : p.rank_gp) },
     ];
   });
@@ -108,10 +108,10 @@ export class DashboardPage {
     { key: 'branch', label: 'Branch', sort: (b) => b.branch },
     { key: 'revenue', label: 'Revenue', cls: 'bar-cell num', sort: (b) => b.revenue },
     { key: 'gp', label: 'GP', align: 'right', cls: 'num', sort: (b) => b.gp },
-    { key: 'gp_pct', label: 'GP %', align: 'right', cls: 'num', sort: (b) => b.gp_pct ?? -1 },
+    { key: 'gp_pct', label: 'GP %', align: 'right', cls: 'num', sort: (b) => b.gp_pct ?? -1, tip: 'Weighted: total GP ÷ total revenue' },
     { key: 'jobs', label: 'Jobs', align: 'right', cls: 'num', sort: (b) => b.jobs },
-    { key: 'avg_days_to_pay', label: 'Days to pay', align: 'right', cls: 'num', sort: (b) => b.avg_days_to_pay ?? -1 },
-    { key: 'overdue_amount', label: 'Overdue >60d', align: 'right', cls: 'num', sort: (b) => b.overdue_amount },
+    { key: 'avg_days_to_pay', label: 'Days to pay', align: 'right', cls: 'num', sort: (b) => b.avg_days_to_pay ?? -1, tip: 'Average days from invoice to payment, paid invoices only' },
+    { key: 'overdue_amount', label: 'Overdue >60d', align: 'right', cls: 'num', sort: (b) => b.overdue_amount, tip: 'Invoices still unpaid more than 60 days after the invoice date, measured to the data as-of date' },
   ];
   protected readonly branchMax = computed(() => Math.max(1, ...(this.data()?.branches.map((b) => b.revenue) ?? [1])));
 
