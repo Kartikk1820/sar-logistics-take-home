@@ -1,0 +1,17 @@
+import sys, pandas as pd, numpy as np
+pd.set_option('display.width',250); pd.set_option('display.max_columns',30)
+df = pd.read_excel(sys.argv[1], dtype=object)
+df = df.drop_duplicates()
+for c in ['revenue','cost']: df[c]=df[c].astype(float)
+print(df.groupby('currency')[['revenue','cost']].describe().T)
+print("\nnegatives:", (df.revenue<0).sum(), (df.cost<0).sum())
+print("zero rev:", (df.revenue==0).sum(), " zero cost:", (df.cost==0).sum())
+print(pd.crosstab(df.status, [df.revenue==0, df.cost==0]))
+df['gp']=df.revenue-df.cost; df['gpp']=df.gp/df.revenue
+print("\nnegative GP rows:", (df.gp<0).sum())
+print(df[df.gp<0][['job_no','branch','salesperson','mode','revenue','cost','currency','status']].head(15))
+print("\nGP% distribution (rev>0):"); print(df[df.revenue>0].gpp.describe(percentiles=[.01,.05,.25,.5,.75,.95,.99]))
+print("\ntop revenue INR rows"); print(df[df.currency=='INR'].nlargest(12,'revenue')[['job_no','branch','mode','revenue','cost','currency','status']])
+print("\nUSD rows sample"); print(df[df.currency=='USD'].head(8)[['job_no','branch','mode','direction','revenue','cost','status']])
+print("\nAED rows sample"); print(df[df.currency=='AED'].head(8)[['job_no','branch','mode','direction','revenue','cost','status']])
+print("\nnon-INR by branch"); print(pd.crosstab(df.branch, df.currency))

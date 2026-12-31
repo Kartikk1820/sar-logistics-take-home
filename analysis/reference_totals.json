@@ -1,0 +1,25 @@
+{
+  "raw_revenue": 342963333.47,
+  "unique_jobs": 1500,
+  "live_jobs": 1385,
+  "revenue": 357519082.98,
+  "gp": 54616364.19,
+  "gp_pct": 15.28,
+  "avg_days_to_pay": 42.7,
+  "as_of": "2026-12-15",
+  "overdue_count": 175,
+  "overdue_amount": 47400892.2,
+  "jobs_by_month": {
+    "2026-09": 490,
+    "2026-10": 447,
+    "2026-11": 448
+  },
+  "revenue_by_zone": {
+    "East": 87386677.67,
+    "North": 88327692.8,
+    "South": 87535107.53,
+    "West": 94269604.98
+  },
+  "negative_margin_jobs": 15,
+  "delivered_not_invoiced": 18
+}

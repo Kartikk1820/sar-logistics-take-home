@@ -1,0 +1,22 @@
+import sys, openpyxl, pandas as pd
+pd.set_option('display.width',250); pd.set_option('display.max_columns',30); pd.set_option('display.max_rows',300)
+df = pd.read_pickle(sys.argv[1])
+canon = lambda s: {'priya nair':'Priya Nair','priya n':'Priya Nair','rahul sharma':'Rahul Sharma','rahul s':'Rahul Sharma'}.get(' '.join(s.lower().split()), s)
+df['sp']=df.salesperson.map(canon)
+cs = df.groupby('customer').sp.nunique(); print("customers with >1 salesperson:", (cs>1).sum(), "of", len(cs), "| max owners", cs.max())
+cb = df.groupby('customer').branch.nunique(); print("customers across >1 branch:", (cb>1).sum())
+print("\nPune-North rows:"); print(df[(df.branch=='Pune')&(df.zone=='North')][['job_no','sp','bk','revenue','status']])
+asof = pd.Timestamp('2026-12-15')
+print("\nBooked status age (days since booking, as of 15-Dec):"); print(((asof-df.bk).dt.days)[df.status=='Booked'].describe())
+print("In transit age:"); print(((asof-df.bk).dt.days)[df.status=='In transit'].describe())
+print("Delivered booking->invoice days:"); print(((df.inv-df.bk).dt.days)[df.status=='Delivered'].describe())
+print("\ninvoice-before-booking raw values:")
+raw = pd.read_excel(sys.argv[2], dtype=object).drop_duplicates()
+ids = df[df.inv<df.bk].job_no
+print(raw[raw.job_no.isin(ids)][['job_no','booking_date','invoice_date','payment_date']])
+# payment/invoice same-day or end markers
+print("\ninvoice dates in Dec:", (df.inv.dt.month==12).sum(), " payments in Dec:", (df.pay.dt.month==12).sum())
+print(df.inv.dt.to_period('M').value_counts().sort_index().to_dict())
+print(df.pay.dt.to_period('M').value_counts().sort_index().to_dict())
+print("\nlast invoice dates:", sorted(df.inv.dropna().unique())[-5:])
+print("last payment dates:", sorted(df.pay.dropna().unique())[-5:])
