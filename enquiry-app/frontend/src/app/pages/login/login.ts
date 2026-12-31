@@ -21,7 +21,6 @@ import { AuthStore } from '../../core/auth';
           <input id="p" class="input" type="password" formControlName="password" autocomplete="current-password" />
         </div>
         <button class="btn primary" type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
-        <p class="small muted hint">Demo accounts are named <code>firstname.lastname</code>, e.g. <code>rahul.sharma</code>. The password is in the README.</p>
       </form>
     </div>
   `,
@@ -29,7 +28,6 @@ import { AuthStore } from '../../core/auth';
     .wrap { display: grid; place-items: center; min-height: 70vh; padding: 24px; }
     .box { width: min(380px, 100%); padding: 22px; display: flex; flex-direction: column; gap: 14px; }
     h1 { margin: 0; }
-    .hint { margin: 0; }
   `,
 })
 export class LoginPage {
