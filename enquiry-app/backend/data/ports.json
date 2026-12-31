@@ -1,0 +1,13 @@
+{
+  "_doc": "Codes seen in the shipments data. Air = IATA airport codes, Sea = UN/LOCODE port codes. Any correctly formatted code is accepted; these just get a friendly name.",
+  "Air": {
+    "BOM": "Mumbai", "DEL": "Delhi", "MAA": "Chennai", "BLR": "Bengaluru", "AMD": "Ahmedabad", "CCU": "Kolkata",
+    "SIN": "Singapore", "HKG": "Hong Kong", "PVG": "Shanghai Pudong", "NRT": "Tokyo Narita", "DXB": "Dubai",
+    "LHR": "London Heathrow", "FRA": "Frankfurt", "JFK": "New York JFK"
+  },
+  "Sea": {
+    "INNSA": "Nhava Sheva (JNPT)", "INMUN": "Mundra", "INMAA": "Chennai", "INCOK": "Kochi", "INVTZ": "Visakhapatnam",
+    "INCCU": "Kolkata", "SGSIN": "Singapore", "CNSHA": "Shanghai", "VNSGN": "Ho Chi Minh City", "AEJEA": "Jebel Ali",
+    "NLRTM": "Rotterdam", "DEHAM": "Hamburg", "GBFXT": "Felixstowe", "USNYC": "New York"
+  }
+}
