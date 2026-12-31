@@ -1,0 +1,18 @@
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <nav class="side" aria-label="Main">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">SAR</span>
+      <div><strong>SAR Group</strong><span>Sales &amp; Ops · v1</span></div>
+    </div>
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" queryParamsHandling="preserve">Dashboard</a>
+    <a routerLink="/data-quality" routerLinkActive="active">Data quality</a>
+    <a routerLink="/definitions" routerLinkActive="active">Definitions</a>
+  </nav>
+
+  <div class="main-col">
+    <main id="main" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+</div>
