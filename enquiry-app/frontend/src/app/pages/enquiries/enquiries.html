@@ -1,0 +1,74 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Enquiries</h1>
+      <p class="muted">@if (user()?.is_staff) { Everyone's enquiries. } @else { Your enquiries. } Log new ones, move them New → Quoted → Won / Lost, and never miss a follow-up.</p>
+    </div>
+    <div class="row">
+      @if (user()?.is_staff && meta.hasValue()) {
+        <div class="field">
+          <label for="pick-owner">Salesperson</label>
+          <select id="pick-owner" class="input" [value]="owner()" (change)="owner.set($any($event.target).value)">
+            <option value="">Everyone</option>
+            @for (s of meta.value().salespeople; track s.username) { <option [value]="s.username">{{ s.name }} · {{ s.branch }}</option> }
+          </select>
+        </div>
+      }
+      <button class="btn primary new" (click)="openNew()" [disabled]="!meta.hasValue()">+ New enquiry</button>
+    </div>
+  </div>
+
+  <!-- Follow-ups -->
+  @if (followups.hasValue()) {
+    @let f = followups.value();
+    <div class="section">
+      <div class="section-head"><h2>Follow-ups</h2><span class="small muted">Today is {{ f.today | day }} (India time)</span></div>
+      <div class="fu-grid">
+        <section class="fu-col late" aria-labelledby="h-over">
+          <h3 id="h-over">Overdue <span class="pill bad">{{ f.overdue.length }}</span></h3>
+          @for (e of f.overdue; track e.id) { <app-enquiry-card [enquiry]="e" (act)="act(e, $event)" /> }
+          @empty { <p class="small muted">Nothing overdue. 👍</p> }
+        </section>
+        <section class="fu-col today" aria-labelledby="h-today">
+          <h3 id="h-today">Due today <span class="pill warn">{{ f.due_today.length }}</span></h3>
+          @for (e of f.due_today; track e.id) { <app-enquiry-card [enquiry]="e" (act)="act(e, $event)" /> }
+          @empty { <p class="small muted">Nothing due today.</p> }
+        </section>
+        <section class="fu-col" aria-labelledby="h-next">
+          <h3 id="h-next">Next 7 days <span class="pill neutral">{{ f.upcoming.length }}</span></h3>
+          @for (e of f.upcoming; track e.id) { <app-enquiry-card [enquiry]="e" (act)="act(e, $event)" /> }
+          @empty { <p class="small muted">Nothing scheduled this week.</p> }
+        </section>
+      </div>
+    </div>
+  } @else if (followups.error()) {
+    <div class="card state" role="alert">Could not load enquiries. Please refresh the page.</div>
+  } @else {
+    <div class="skeleton section"></div>
+  }
+
+  <!-- Pipeline -->
+  <div class="section">
+    <div class="section-head">
+      <h2>Pipeline</h2>
+      <div class="row">
+        <input class="input search" type="search" placeholder="Search customer…" aria-label="Search by customer"
+               [value]="search()" (input)="search.set($any($event.target).value)" />
+      </div>
+    </div>
+    <div class="board">
+      @for (col of board(); track col.stage) {
+        <section class="board-col" [attr.aria-labelledby]="'col-' + col.stage">
+          <h3 [id]="'col-' + col.stage">{{ col.stage }} <span class="pill neutral">{{ col.items.length }}</span></h3>
+          @for (e of col.items; track e.id) { <app-enquiry-card [enquiry]="e" (act)="act(e, $event)" /> }
+          @empty { <p class="small muted">None</p> }
+        </section>
+      }
+    </div>
+  </div>
+</div>
+
+@if (meta.hasValue()) {
+  <app-enquiry-form [meta]="meta.value()" (saved)="refresh()" />
+  <app-stage-dialog [meta]="meta.value()" (done)="refresh()" />
+}

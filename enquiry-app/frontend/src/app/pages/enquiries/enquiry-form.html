@@ -1,0 +1,83 @@
+<dialog #dlg class="sheet" aria-labelledby="ef-title">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="sheet-head">
+      <h2 id="ef-title">New enquiry</h2>
+      <button type="button" class="btn ghost" (click)="close()" aria-label="Close">✕</button>
+    </div>
+    <div class="sheet-body">
+      @if (errors()['non_field_errors']) { <p class="callout bad" role="alert">{{ errors()['non_field_errors'] }}</p> }
+      <div class="form-grid">
+        <div class="field">
+          <label for="ef-cust">Customer</label>
+          <input id="ef-cust" class="input" formControlName="customer_name" list="ef-customers" autocomplete="off" [class.invalid]="invalid('customer_name')" />
+          <datalist id="ef-customers">@for (c of meta().customers; track c) { <option [value]="c"></option> }</datalist>
+          @if (existing()) {
+            <span class="pill good">Existing SAR customer</span>
+          } @else if (invalid('customer_name')) { <span class="error-text">Customer is required.</span> }
+        </div>
+        <div class="field">
+          <label for="ef-contact">Contact person</label>
+          <input id="ef-contact" class="input" formControlName="contact_name" [class.invalid]="invalid('contact_name')" />
+          @if (invalid('contact_name')) { <span class="error-text">{{ errors()['contact_name'] || 'Contact name is required.' }}</span> }
+        </div>
+        <div class="field">
+          <label for="ef-phone">Phone</label>
+          <input id="ef-phone" class="input" formControlName="contact_phone" inputmode="tel" [class.invalid]="invalid('contact_phone')" />
+          @if (errors()['contact_phone']) { <span class="error-text">{{ errors()['contact_phone'] }}</span> }
+        </div>
+        <div class="field full">
+          <label for="ef-email">Email (phone or email required)</label>
+          <input id="ef-email" class="input" type="email" formControlName="contact_email" [class.invalid]="invalid('contact_email')" />
+          @if (invalid('contact_email')) { <span class="error-text">{{ errors()['contact_email'] || 'Enter a valid email.' }}</span> }
+        </div>
+        <fieldset class="field">
+          <legend class="label">Mode</legend>
+          <div class="seg" role="radiogroup">
+            <label class="radio"><input type="radio" formControlName="mode" value="Air" /> Air</label>
+            <label class="radio"><input type="radio" formControlName="mode" value="Sea" /> Sea</label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="ef-dir">Direction</label>
+          <select id="ef-dir" class="input" formControlName="direction"><option>Export</option><option>Import</option></select>
+        </div>
+        <div class="field">
+          <label for="ef-origin">Origin ({{ mode() === 'Air' ? 'IATA airport' : 'UN/LOCODE port' }})</label>
+          <input id="ef-origin" class="input upper" formControlName="origin" [attr.list]="'ef-ports'" [attr.maxlength]="mode() === 'Air' ? 3 : 5"
+                 [placeholder]="mode() === 'Air' ? 'e.g. BOM' : 'e.g. INNSA'" [class.invalid]="invalid('origin')" autocomplete="off" />
+          @if (invalid('origin')) { <span class="error-text">{{ errors()['origin'] || 'Origin is required.' }}</span> }
+        </div>
+        <div class="field">
+          <label for="ef-dest">Destination</label>
+          <input id="ef-dest" class="input upper" formControlName="destination" [attr.list]="'ef-ports'" [attr.maxlength]="mode() === 'Air' ? 3 : 5"
+                 [placeholder]="mode() === 'Air' ? 'e.g. JFK' : 'e.g. USNYC'" [class.invalid]="invalid('destination')" autocomplete="off" />
+          @if (invalid('destination')) { <span class="error-text">{{ errors()['destination'] || 'Destination is required.' }}</span> }
+        </div>
+        <datalist id="ef-ports">@for (p of ports(); track p.code) { <option [value]="p.code">{{ p.name }}</option> }</datalist>
+        <div class="field">
+          <label for="ef-vol">Expected volume</label>
+          <div class="row nowrap">
+            <input id="ef-vol" class="input" type="number" min="0.01" step="any" formControlName="volume_value" [class.invalid]="invalid('volume_value')" />
+            <select class="input unit" formControlName="volume_unit" aria-label="Volume unit">
+              @for (u of units(); track u.value) { <option [value]="u.value">{{ u.label }}</option> }
+            </select>
+          </div>
+          @if (invalid('volume_value') || errors()['volume_unit']) { <span class="error-text">{{ errors()['volume_unit'] || errors()['volume_value'] || 'Enter a volume above 0.' }}</span> }
+        </div>
+        <div class="field">
+          <label for="ef-fu">Follow-up date</label>
+          <input id="ef-fu" class="input" type="date" formControlName="follow_up_date" [min]="meta().today" [class.invalid]="invalid('follow_up_date')" />
+          @if (invalid('follow_up_date')) { <span class="error-text">{{ errors()['follow_up_date'] || 'Pick a follow-up date.' }}</span> }
+        </div>
+        <div class="field full">
+          <label for="ef-notes">Notes</label>
+          <textarea id="ef-notes" class="input" rows="2" formControlName="notes" placeholder="Commodity, special handling, competitor, timeline…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn" (click)="close()">Cancel</button>
+      <button type="submit" class="btn primary" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save enquiry' }}</button>
+    </div>
+  </form>
+</dialog>

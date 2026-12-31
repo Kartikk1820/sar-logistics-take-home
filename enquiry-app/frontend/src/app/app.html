@@ -1,0 +1,17 @@
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">SAR</span>
+    <div><strong>SAR Group</strong><span>Enquiry tracker</span></div>
+  </div>
+  @if (user(); as u) {
+    <div class="who">
+      <span><strong>{{ u.name }}</strong>@if (u.branch) { <span class="muted"> · {{ u.branch }}</span> }
+        @if (u.is_staff) { <span class="pill navy">Sales head: sees everyone</span> }</span>
+      <button class="btn sm ghost light" (click)="signOut()">Sign out</button>
+    </div>
+  }
+</header>
+<main id="main" tabindex="-1">
+  <router-outlet />
+</main>
