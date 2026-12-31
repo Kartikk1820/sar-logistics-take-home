@@ -46,7 +46,7 @@ npm start
 |---|---|
 | Authentication | Username + password, checked by Django. The browser holds an **HttpOnly session cookie** (12 hours), never the password or a token it could leak to scripts. |
 | Who owns an enquiry | `Enquiry.owner` is a foreign key to the signed-in user, **set by the server** from the session. A client that sends an owner in the request body is ignored (there is a test). |
-| What a user can see | One function, `visible_to(user)`, in `enquiries/views.py`, decides it: salespeople get their own enquiries, staff (the sales head) get all. Every query starts from it. |
+| What a user can see | One function, `visible_to(user, owner)`, in `enquiries/views.py`, decides it: salespeople get their own enquiries, staff (the sales head) get all and can narrow to one salesperson with a picker. A salesperson who passes `?owner=someone-else` still gets only their own. Every query starts from it. |
 | Someone else's enquiry | Returns **404, not 403**, for read, edit and stage change, so ids can't be probed. |
 | Not signed in | Every API call returns **401**; the app sends you to the login page. |
 | CSRF | Django's CSRF protection is on for every write, including login. Angular sends the token in `X-CSRFToken`. |
@@ -55,7 +55,9 @@ npm start
 | Accounts | Created by an admin (`/admin/`) or the `seed_demo` command. There is no public sign-up. |
 
 ## Deploy
-`render.yaml` in the repository root creates this service (`sar-enquiries`) with its own Postgres database, next to the dashboard service. Set `DEMO_PASSWORD` on it before the first deploy so the demo accounts get a password you know and can put in your submission email. Any Docker host works too:
+**Live demo:** PythonAnywhere with SQLite. PythonAnywhere keeps its disk across restarts, so the SQLite file persists. Run `migrate`, `collectstatic --noinput` and `seed_demo` (with `DEMO_PASSWORD` set) once, and put the env vars below in the WSGI file. For real use I'd move to managed Postgres for backups and concurrent writes.
+
+**Docker / Render (also supported):** `render.yaml` in the repository root creates this service (`sar-enquiries`) with its own Postgres database, next to the dashboard service. Set `DEMO_PASSWORD` on it before the first deploy so the demo accounts get a password you know and can put in your submission email. Any Docker host works too:
 
 ```bash
 docker build -t sar-enquiries enquiry-app

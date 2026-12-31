@@ -4,7 +4,8 @@ A first version of the weekly sales and operations dashboard that SAR leadership
 
 - **Dashboard + data quality (Parts A and B):** https://kartik18201.pythonanywhere.com
 - **Enquiry tracker (Part C), a separate app with login:** https://kartik1820.pythonanywhere.com · documented in [`enquiry-app/README.md`](enquiry-app/README.md)
-- **Stack:** Angular 22 (frontend) · Django 6 + Django REST Framework (API) · PostgreSQL in production, SQLite locally
+- **Stack:** Angular 22 (frontend) · Django 6 + Django REST Framework (API) · SQLite (the live demo, on PythonAnywhere); Postgres is what I'd use in production
+- **Try the enquiry tracker as:** `rahul.sharma` (a salesperson: sees only his own enquiries) or `sales.head` (sees everyone, can filter by salesperson). The password is in the submission email.
 - **Dashboard app pages:** Dashboard (Part A) · Data quality report (Part B) · Definitions
 - **Enquiry app pages:** Sign in · Enquiries (Part C)
 
@@ -78,7 +79,9 @@ python analysis/reference_check.py   # writes analysis/reference_totals.json
 ```
 
 ### Deploy
-Two services from this repo, each one Docker image that serves its API and its built Angular app (Django + WhiteNoise), so each has a single URL.
+**How the live demo is deployed:** PythonAnywhere, one web app per application (two free accounts). Django serves both the API and the built Angular app (WhiteNoise), so each app is a single URL with no CORS. Steps: clone the repo, `pip install -r requirements.txt` in a virtualenv, upload the Angular build to `frontend/dist/frontend/browser/` (PythonAnywhere has no Node build step), run `migrate` + `load_shipments` (dashboard) or `migrate` + `seed_demo` (enquiry app), and set the env vars below in the WSGI file.
+
+The repo also has Docker and Render configuration for a container host:
 - **Render:** New → Blueprint → this repo. `render.yaml` creates both services. The enquiry service also gets its own Postgres database.
 - **This app on any Docker host** (Railway, Fly, a VM):
 
@@ -117,7 +120,7 @@ On every start the container:
 | **Days-to-pay averages paid invoices only** | That's the definition asked for | On its own it flatters collections (800 of 1,249 invoices are still open), so open and overdue amounts are always shown next to it. |
 | **Exceptions ignore the month filter** | They're a to-do list as of today. Filtering to November would hide almost every overdue invoice. | Labelled on screen. |
 | **Server-side aggregation (Django ORM)** for the dashboard | One source of truth for definitions, and easy to test | At 1,500 rows any approach is fast. At 100k+ rows we'd add DB indexes or materialised aggregates. |
-| **Single Docker service** (Django serves the Angular build) | One URL, one deploy, no CORS | The frontend can still be hosted separately later if needed. |
+| **Django serves the Angular build** (one deploy per app) | One URL, one deploy, no CORS | The frontend can still be hosted separately later if needed. |
 
 Thresholds (60 days overdue, stale-status days, margin bands for typo detection) all live in `backend/shipments/config.py`.
 
@@ -229,7 +232,12 @@ I built the enquiry tracker as **its own small application** (`enquiry-app/`) in
 
 ---
 
-## 7. Repository map
+## 7. A note on the commit history
+I worked locally and committed in one sitting at the end, split into logical commits (analysis → cleaning pipeline → API → dashboard → data quality → enquiry app → deploy → docs). So the timestamps are the same, but the order reflects how it was built. `PLAN.md` and `AI_LOG.md` record the process and the corrections along the way. Changes from here on are committed as they happen.
+
+---
+
+## 8. Repository map
 ```
 backend/
   data/raw/shipments.xlsx          original sheet (never modified)
