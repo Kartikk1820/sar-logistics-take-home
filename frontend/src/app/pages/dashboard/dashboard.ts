@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { httpResource } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ChartConfiguration, Plugin } from 'chart.js';
-import { monthLabel, inrShort, pct } from '../../core/format';
+import { dateLabel, monthLabel, inrShort, pct } from '../../core/format';
 import { FORMAT_PIPES } from '../../core/format.pipes';
 import { MetaStore } from '../../core/meta.store';
 import { BranchRow, Dashboard, FILTER_KEYS, Filters, PersonRow } from '../../core/models';
@@ -73,7 +73,10 @@ export class DashboardPage {
   protected readonly scopeLabel = computed(() => {
     const f = this.filters();
     const parts = [f.salesperson, f.branch ?? f.zone ?? 'All zones', f.mode, f.direction].filter(Boolean);
-    return `${parts.join(' · ')} · ${f.month ? monthLabel(f.month) : 'Sep–Nov 2026 bookings'}`;
+    const asOf = this.data()?.as_of;
+    // Overdue and ageing are measured to the latest date in the data, so say which date that is.
+    return `${parts.join(' · ')} · ${f.month ? monthLabel(f.month) : 'Sep–Nov 2026 bookings'}`
+      + (asOf ? ` · data as of ${dateLabel(asOf)}` : '');
   });
 
   protected readonly people = computed<PersonRow[]>(() => {
