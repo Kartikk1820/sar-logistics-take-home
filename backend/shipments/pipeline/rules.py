@@ -210,6 +210,15 @@ RULES = {
         "send_back": True,
         "fix_at_source": "Branch to confirm the dates.",
     },
+    "PAYMENT_WITHOUT_INVOICE": {
+        "title": "Payment recorded with no invoice",
+        "action": "flagged",
+        "tier": "ask",
+        "description": "The job has a payment date but no invoice date.",
+        "why": "Money was received, so an invoice almost certainly exists and was not recorded. The job stays in revenue but is left out of days-to-pay and ageing, which both need an invoice date.",
+        "send_back": True,
+        "fix_at_source": "Record the invoice date for this payment.",
+    },
     "DELIVERED_NOT_INVOICED": {
         "title": "Delivered but never invoiced",
         "action": "flagged",

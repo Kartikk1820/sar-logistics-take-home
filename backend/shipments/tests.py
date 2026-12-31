@@ -1,11 +1,15 @@
 import json
+import tempfile
 from datetime import date, datetime
 from decimal import Decimal
+from pathlib import Path
 
+import openpyxl
 from django.conf import settings
 from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase
 
+from . import config
 from .models import DataIssue, Job
 from .pipeline.core import run_pipeline
 from .pipeline.dates import candidates
@@ -100,6 +104,38 @@ class PipelineTests(SimpleTestCase):
         for j in self.live:
             months[j["booking_month"]] = months.get(j["booking_month"], 0) + 1
         self.assertEqual(months, REFERENCE["jobs_by_month"])
+
+
+class PaymentWithoutInvoiceTests(SimpleTestCase):
+    """This extract has no paid-but-uninvoiced jobs, so the rule is tested on a copy of the
+    sheet with one invoice date blanked out."""
+
+    def test_clean_extract_has_none(self):
+        issues = run_pipeline().issues
+        self.assertEqual([i for i in issues if i["rule"] == "PAYMENT_WITHOUT_INVOICE"], [])
+
+    def test_blank_invoice_on_a_paid_job_is_flagged_and_kept_out_of_days_to_pay(self):
+        wb = openpyxl.load_workbook(config.RAW_FILE)
+        ws = wb.worksheets[0]
+        header = [c.value for c in ws[1]]
+        col = {name: header.index(name) for name in ("job_no", "invoice_date", "payment_date", "status")}
+        seen = {}
+        for row in ws.iter_rows(min_row=2):
+            seen[row[col["job_no"]].value] = seen.get(row[col["job_no"]].value, 0) + 1
+        target = next(row for row in ws.iter_rows(min_row=2)
+                      if row[col["payment_date"]].value and row[col["invoice_date"]].value
+                      and row[col["status"]].value != "Cancelled" and seen[row[col["job_no"]].value] == 1)
+        job_no = target[col["job_no"]].value
+        target[col["invoice_date"]].value = None
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "shipments.xlsx"
+            wb.save(path)
+            result = run_pipeline(path)
+        flagged = [i["job_no"] for i in result.issues if i["rule"] == "PAYMENT_WITHOUT_INVOICE"]
+        self.assertEqual(flagged, [job_no])
+        job = next(j for j in result.jobs if j["job_no"] == job_no)
+        self.assertIsNone(job["days_to_pay"])
+        self.assertIsNone(job["days_outstanding"])
 
 
 class ApiTests(TestCase):

@@ -310,6 +310,9 @@ def run_pipeline(path: Path = config.RAW_FILE, reference: dict | None = None) ->
                 f"Invoice {(bk - inv).days} days before booking")
         if pay and inv and pay < inv:
             log("PAYMENT_BEFORE_INVOICE", j, "payment_date", f"invoiced {inv:%d %b}", f"paid {pay:%d %b}")
+        if pay and inv is None:
+            log("PAYMENT_WITHOUT_INVOICE", j, "invoice_date", "(blank)", f"paid {pay:%d %b}",
+                "Payment recorded, invoice date missing")
         if j["status"] == "Delivered" and inv is None:
             log("DELIVERED_NOT_INVOICED", j, "invoice_date", "(blank)", "(blank)",
                 f"Unbilled {_fmt_inr(j['revenue_inr'])}")
