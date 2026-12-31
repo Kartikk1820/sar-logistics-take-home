@@ -1,8 +1,8 @@
 # AI log
 
-I built this with **Claude Code** (Claude Opus 5.5) writing most of the code. My job was to direct it, check the numbers, and decide. Everything below happened during this build; nothing is invented. The key protection was making the AI's work *checkable*:
+I built this with **Claude Code** (Claude Opus 5.5, and Sonnet 5.5 for part of the last day) writing most of the code. My job was to direct it, check the numbers, and decide. Everything below happened during this build; nothing is invented. The key protection was making the AI's work *checkable*:
 - a second, independent implementation of the cleaning rules in pandas, which must agree with the app to the rupee;
-- 31 automated tests;
+- 44 automated tests (27 dashboard, 17 enquiry app);
 - looking at every screen in a real browser.
 
 ## Most important prompts
@@ -23,6 +23,11 @@ I built this with **Claude Code** (Claude Opus 5.5) writing most of the code. My
    Comparing two AIs' readings of the same file surfaced a real error (mistake 1 below).
 
 4. **Making the numbers verifiable.** The instruction behind `analysis/reference_check.py`: re-implement the cleaning rules separately in pandas, with no shared code, and make the Django tests fail if the app's revenue, GP, jobs per month, revenue per zone, overdue count or days-to-pay ever disagree with it.
+
+5. **Changing how data quality is judged.**
+   > "For each row of the given data set, you have to check 4 things. First, is the data correct. Second, if not, can we correct it directly. Third, if not, can we correct it by taking input from the organization. Fourth, we don't have authority to correct that data."
+
+   Claude had sorted issues by what *it* did (fixed / excluded / flagged). This reframed it around *who can fix it*, which is what a branch or finance team needs to act on. Every one of the 1,500 jobs now gets one verdict: correct (452), fixed by us (911), needs your input (109), not ours to change (28). The send-back CSV says who resolves each issue.
 
 ## Where the AI got it wrong, and how it was caught
 
@@ -56,6 +61,28 @@ I built this with **Claude Code** (Claude Opus 5.5) writing most of the code. My
 - Revenue bars were drawn on top of the numbers.
 - Angular stripped the space between a branch name and its zone ("AhmedabadWest").
 - The first "overdue" talking point said "the top 3 customers hold 12%". That's true but useless. It now says the ₹4.74 Cr is spread across 73 customers, so it's a collections-process problem, not one bad account.
+
+## Where I had to steer it (product judgment, not bugs)
+The AI produced working code in each of these cases. The problem was that it was the wrong thing for the user, and I caught it by using the app as a zonal head or salesperson would.
+
+### 7. Data-quality items mixed into the zonal head's to-do list
+- **What it did:** the exceptions view had seven tabs. Three of them were data-quality items: amounts corrected, invoice before booking, and cancelled with amounts.
+- **Why it was wrong:** a zonal head with two minutes can act on overdue invoices or unbilled deliveries. They can't act on "we divided this by 10". Those belong in the data-quality report, for whoever fixes the source data.
+- **Fix:** I moved them to the Part B page. The exceptions view now has four tabs, each with a next step (chase, escalate at 90+ days, raise invoice, re-quote).
+
+### 8. The enquiry tracker bolted onto the dashboard
+- **What it did:** it added Part C as a page inside the dashboard app, with an "acting as" dropdown standing in for login.
+- **Why it was wrong:** a CRM has different users, data that is written all day and different security needs. And a dropdown that lets anyone pick who they are isn't per-user visibility.
+- **Fix:** I made it a separate app with real session login. Ownership is set by the server, and one `visible_to()` function decides access. There are tests that a salesperson gets a 404 on someone else's enquiry, and can't widen the view with a query parameter.
+
+### 9. Two confident claims that were false
+- **A login bug:** `MeView` had `authentication_classes = []`. Every request would have looked signed out, and the "who am I" check would never have worked after login. I caught it reviewing the auth code before testing, and the fix is covered by the login tests.
+- **A wrong answer about its own code:** asked what an admin account would see, Claude said "an empty list". My screenshot showed the admin seeing every enquiry: staff accounts see everyone, by design. The real gap was that the sales head had no way to look at one salesperson, so I added a staff-only salesperson filter.
+
+### 10. The same app served in two places
+- **What it did:** in development, Django on :8000 served an old copy of the built app, while Angular on :4200 served the live one.
+- **How I caught it:** I opened both, and they showed different versions of the same page.
+- **Fix:** in development Django is API-only and points to :4200. It serves the build only in production (`DJANGO_SERVE_FRONTEND`).
 
 ## Where AI helped most
 - **Profiling speed:** every column was checked for type mixing, duplicates, mappings, ranges and logic within minutes, including working out the Excel day/month-swap mechanism from cell types and number formats.
