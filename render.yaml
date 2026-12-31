@@ -1,0 +1,41 @@
+# Render blueprint: TWO separate web services from this one repo.
+#   sar-sales-ops   - dashboard + data quality report (Parts A and B). Needs no database:
+#                     it rebuilds its cleaned data from the shipped spreadsheet on every start.
+#   sar-enquiries   - the enquiry tracker (Part C), with its own login and its own Postgres database.
+# New -> Blueprint -> pick this repo. After the first deploy, set DEMO_PASSWORD on sar-enquiries
+# (the password for the demo logins) and run "seed_demo --reset-passwords" from the Render shell,
+# or set it before the first deploy so the accounts are created with it.
+# (Render's free Postgres expires after 30 days; for longer, point DATABASE_URL at Neon or Supabase.)
+services:
+  - type: web
+    name: sar-sales-ops
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/meta/
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "false"
+
+  - type: web
+    name: sar-enquiries
+    runtime: docker
+    plan: free
+    dockerfilePath: ./enquiry-app/Dockerfile
+    dockerContext: ./enquiry-app
+    healthCheckPath: /api/auth/me/
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sar-enquiries-db
+          property: connectionString
+databases:
+  - name: sar-enquiries-db
+    plan: free
