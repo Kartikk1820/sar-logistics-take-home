@@ -1,0 +1,136 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Sales &amp; operations</h1>
+      <p class="muted">{{ scopeLabel() }}</p>
+    </div>
+    @if (res.isLoading()) { <span class="pill neutral" role="status">Updating…</span> }
+  </div>
+
+  @if (meta.hasValue()) {
+    <app-filter-bar [meta]="meta.value()" [filters]="filters()" (changed)="setFilters($event)" />
+  }
+
+  @if (data(); as d) {
+    <div class="content" [class.stale]="res.isLoading()">
+      <div class="section">
+        <app-kpi-cards [kpis]="d.kpis" [previous]="d.previous" [previousMonth]="d.previous_month" />
+      </div>
+
+      <div class="section grid grid-2 top">
+        <section class="card" aria-labelledby="h-raise">
+          <div class="card-head"><h2 id="h-raise">What to raise in the meeting</h2><span class="small muted">Generated from the numbers on this page</span></div>
+          <ul class="takeaways">
+            @for (t of d.takeaways; track $index) {
+              <li [class]="t.tone"><span class="dot" aria-hidden="true"></span>{{ t.text }}</li>
+            }
+          </ul>
+        </section>
+        <section class="card" aria-labelledby="h-trend">
+          <div class="card-head"><h2 id="h-trend">Month by month</h2><span class="small muted">Revenue and GP % by booking month</span></div>
+          @if (trendChart(); as cfg) { <app-chart [config]="cfg" [height]="230" label="Revenue and GP percent by month" /> }
+        </section>
+      </div>
+
+      <!-- Zone and branch -->
+      <div class="section">
+        <div class="section-head">
+          <h2>Zones and branches</h2>
+          <span class="small muted">Click a zone or branch to focus the whole page on it</span>
+        </div>
+        <div class="zones">
+          @for (z of d.zones; track z.zone) {
+            @let gap = ptsVs(z.gp_pct, d.kpis.gp_pct);
+            <button class="card zone" [class.selected]="filters().zone === z.zone" (click)="toggle('zone', z.zone)"
+                    [attr.aria-pressed]="filters().zone === z.zone">
+              <div class="row"><h3>{{ z.zone }}</h3><span class="spacer"></span><span class="small muted">{{ z.jobs | int }} jobs</span></div>
+              <div class="zone-rev num">{{ z.revenue | inr }}</div>
+              <div class="small">GP {{ z.gp | inr }} · <strong>{{ z.gp_pct | pct }}</strong>
+                @if (gap !== null && d.zones.length > 1) {
+                  <span class="delta" [class.up]="gap > 0.05" [class.down]="gap < -0.05">({{ gap > 0 ? '+' : '' }}{{ gap.toFixed(1) }} pts)</span>
+                }
+              </div>
+              <div class="small muted">Overdue &gt;60d: {{ z.overdue_amount | inr }}</div>
+            </button>
+          }
+        </div>
+
+        <div class="grid grid-2 section">
+          <section class="card" aria-labelledby="h-quad">
+            <div class="card-head">
+              <h2 id="h-quad">Volume vs margin</h2>
+              <span class="small muted">Right = more revenue · Up = better margin · Bubble = jobs</span>
+            </div>
+            @if (branchChart(); as cfg) {
+              <app-chart [config]="cfg" [height]="390" label="Branches plotted by revenue and gross profit percent" />
+            } @else {
+              <p class="state">Pick fewer filters to compare branches.</p>
+            }
+          </section>
+
+          <section class="card tight" aria-labelledby="h-branches">
+            <div class="card-head pad">
+              <h2 id="h-branches">Branch comparison</h2>
+              <span class="small muted">Click a column to sort · click a row to filter</span>
+            </div>
+            <app-data-table [rows]="branches()" [columns]="branchCols" label="Branch comparison" sortActive="revenue" sortDir="desc"
+              [clickable]="true" [rowClass]="branchRowClass" (rowClick)="toggle('branch', $event.branch)">
+              <ng-template cell="branch" let-b><strong>{{ b.branch }}</strong> <span class="small muted">{{ b.zone }}</span></ng-template>
+              <ng-template cell="revenue" let-b><span class="bar" [style.width.%]="(b.revenue / branchMax()) * 70"></span><span>{{ b.revenue | inr }}</span></ng-template>
+              <ng-template cell="gp" let-b>{{ b.gp | inr }}</ng-template>
+              <ng-template cell="gp_pct" let-b>
+                @let gap = ptsVs(b.gp_pct, d.kpis.gp_pct);
+                <span [class.good-t]="gap !== null && gap > 0.5" [class.bad-t]="gap !== null && gap < -0.5">{{ b.gp_pct | pct }}</span>
+              </ng-template>
+              <ng-template cell="jobs" let-b>{{ b.jobs | int }}</ng-template>
+              <ng-template cell="avg_days_to_pay" let-b>{{ b.avg_days_to_pay ?? '–' }}</ng-template>
+              <ng-template cell="overdue_amount" let-b>{{ b.overdue_amount | inr }}</ng-template>
+            </app-data-table>
+          </section>
+        </div>
+      </div>
+
+      <!-- Salespeople -->
+      <div class="section">
+        <section class="card tight" aria-labelledby="h-people">
+          <div class="card-head pad">
+            <div><h2 id="h-people">Salesperson ranking</h2><span class="small muted">{{ people().length }} people in scope</span></div>
+            <div class="seg" role="group" aria-label="Rank salespeople by">
+              <button [attr.aria-pressed]="peopleSort() === 'gp'" (click)="peopleSort.set('gp')">By gross profit</button>
+              <button [attr.aria-pressed]="peopleSort() === 'revenue'" (click)="peopleSort.set('revenue')">By revenue</button>
+            </div>
+          </div>
+          @for (k of [peopleSort()]; track k) {
+            <app-data-table [rows]="people()" [columns]="peopleCols()" label="Salesperson ranking" sortActive="primary" sortDir="desc"
+              [searchText]="personText" searchLabel="Find a salesperson" searchPlaceholder="Name or branch…">
+              <ng-template cell="rank" let-p><span class="pill" [class.navy]="(k === 'gp' ? p.rank_gp : p.rank_revenue) <= 3" [class.neutral]="(k === 'gp' ? p.rank_gp : p.rank_revenue) > 3">{{ k === 'gp' ? p.rank_gp : p.rank_revenue }}</span></ng-template>
+              <ng-template cell="salesperson" let-p><strong>{{ p.salesperson }}</strong> <span class="small muted">{{ p.branch }}</span></ng-template>
+              <ng-template cell="primary" let-p><span class="bar fill" [style.width.%]="(p[k] / peopleMax()) * 70"></span><span>{{ p[k] | inr }}</span></ng-template>
+              <ng-template cell="secondary" let-p>{{ (k === 'gp' ? p.revenue : p.gp) | inr }}</ng-template>
+              <ng-template cell="gp_pct" let-p>{{ p.gp_pct | pct }}</ng-template>
+              <ng-template cell="jobs" let-p>{{ p.jobs | int }}</ng-template>
+              <ng-template cell="avg_job_value" let-p>{{ p.avg_job_value | inr }}</ng-template>
+              <ng-template cell="overdue_amount" let-p>{{ p.overdue_amount | inr }}</ng-template>
+              <ng-template cell="other_rank" let-p>#{{ k === 'gp' ? p.rank_revenue : p.rank_gp }}</ng-template>
+            </app-data-table>
+          }
+        </section>
+      </div>
+
+      <!-- Exceptions -->
+      <div class="section">
+        <div class="section-head">
+          <h2>Needs attention</h2>
+          <span class="small muted">Sorted by money at stake · click a row to see the job, raw vs cleaned</span>
+        </div>
+        <app-exceptions-panel [filters]="filters()" (openJob)="selectedJob.set($event)" />
+      </div>
+    </div>
+  } @else if (res.error()) {
+    <div class="card state section" role="alert">Could not load the dashboard. Check that the API is running.</div>
+  } @else {
+    <div class="section grid"><div class="skeleton"></div><div class="skeleton" style="min-height:240px"></div></div>
+  }
+</div>
+
+<app-job-drawer [(jobNo)]="selectedJob" />

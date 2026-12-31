@@ -1,0 +1,18 @@
+.content { transition: opacity 0.15s; }
+.content.stale { opacity: 0.55; }
+.top { align-items: stretch; }
+.takeaways { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 9px; }
+.takeaways li { display: flex; gap: 9px; align-items: flex-start; }
+.dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex: none; background: var(--info); }
+.takeaways li.bad .dot { background: var(--bad); }
+.takeaways li.warn .dot { background: var(--warn); }
+.takeaways li.good .dot { background: var(--good); }
+.zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.zone { text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 3px; font: inherit; }
+.zone:hover { border-color: var(--teal); }
+.zone.selected { border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal-soft); }
+.zone-rev { font-size: 22px; font-weight: 700; color: var(--navy); }
+.pad { padding: 14px 16px 6px; margin: 0; }
+tr.sel td { background: var(--teal-soft); }
+.good-t { color: var(--good); font-weight: 650; }
+.bad-t { color: var(--bad); font-weight: 650; }
